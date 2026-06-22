@@ -1,0 +1,7 @@
+Python 3.8+
+Flask
+SQLite
+SendGrid API
+Cryptography (Fernet)
+Requests
+dotenv

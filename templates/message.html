@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Zero Trust Security</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        body { display: flex; align-items: center; justify-content: center; }
+        .msg-card {
+            background: var(--card); border: 1px solid var(--border);
+            border-radius: 20px; padding: 48px 44px; width: 100%; max-width: 480px;
+            text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+        }
+        .msg-icon { font-size: 52px; margin-bottom: 20px; }
+        .msg-title { font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 800; margin-bottom: 16px; }
+        .msg-box { border-radius: 12px; padding: 16px 20px; margin-bottom: 28px; font-size: 14px; line-height: 1.6; }
+        .btn-back { display: inline-block; padding: 12px 28px; border-radius: 10px; font-weight: 700; font-size: 14px; text-decoration: none; font-family: 'Space Grotesk', sans-serif; transition: all 0.2s; }
+    </style>
+</head>
+<body>
+    <div class="msg-card">
+        {% if msg_type == "error" %}
+            <div class="msg-icon">❌</div>
+            <div class="msg-title" style="color:#f43f5e">Error</div>
+            <div class="msg-box" style="background:rgba(244,63,94,0.08);border:1px solid rgba(244,63,94,0.2);color:#fca5a5">{{ message }}</div>
+            <a href="/login" class="btn-back" style="background:rgba(244,63,94,0.15);color:#f43f5e;border:1px solid rgba(244,63,94,0.3)">← Back to Login</a>
+
+        {% elif msg_type == "blocked" %}
+            <div class="msg-icon">🚫</div>
+            <div class="msg-title" style="color:#f43f5e">Account Locked</div>
+            <div class="msg-box" style="background:rgba(244,63,94,0.08);border:1px solid rgba(244,63,94,0.2);color:#fca5a5">{{ message }}</div>
+            <a href="/login" class="btn-back" style="background:rgba(244,63,94,0.15);color:#f43f5e;border:1px solid rgba(244,63,94,0.3)">← Back to Login</a>
+
+        {% elif msg_type == "warning" %}
+            <div class="msg-icon">⚠️</div>
+            <div class="msg-title" style="color:#fb923c">Warning</div>
+            <div class="msg-box" style="background:rgba(251,146,60,0.08);border:1px solid rgba(251,146,60,0.2);color:#fdba74">{{ message }}</div>
+            <a href="/login" class="btn-back" style="background:rgba(251,146,60,0.15);color:#fb923c;border:1px solid rgba(251,146,60,0.3)">← Back to Login</a>
+
+        {% elif msg_type == "otp_error" %}
+            <div class="msg-icon">🔐</div>
+            <div class="msg-title" style="color:#facc15">OTP Error</div>
+            <div class="msg-box" style="background:rgba(250,204,21,0.08);border:1px solid rgba(250,204,21,0.2);color:#fde68a">{{ message }}</div>
+            <a href="/login" class="btn-back" style="background:rgba(250,204,21,0.15);color:#facc15;border:1px solid rgba(250,204,21,0.3)">← Back to Login</a>
+
+        {% elif msg_type == "success" %}
+            <div class="msg-icon">✅</div>
+            <div class="msg-title" style="color:#34d399">Success!</div>
+            <div class="msg-box" style="background:rgba(52,211,153,0.08);border:1px solid rgba(52,211,153,0.2);color:#6ee7b7">{{ message }}</div>
+            <a href="/login" class="btn-back" style="background:rgba(52,211,153,0.15);color:#34d399;border:1px solid rgba(52,211,153,0.3)">← Back to Login</a>
+        {% endif %}
+    </div>
+</body>
+</html>

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Admin Panel — Zero Trust</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { display: flex; }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <div class="sidebar-logo">🛡️</div>
+    <a class="nav-item active" title="Dashboard" onclick="showSection('dashboard', this)">📊</a>
+    <a class="nav-item" title="Users" onclick="showSection('users', this)">👥</a>
+    <a class="nav-item" title="Alerts" onclick="showSection('alerts', this)">🚨</a>
+    <a class="nav-item" title="IP Blocks" onclick="showSection('ipblocks', this)">🚫</a>
+    <a class="nav-item" title="Login Logs" onclick="showSection('logs', this)">📋</a>
+    <div class="sidebar-bottom">
+        <a href="/logout" class="nav-item" title="Logout">🚪</a>
+    </div>
+</div>
+
+<div class="main">
+
+    <div class="topbar">
+        <div>
+            <h1>Admin Control Panel</h1>
+            <p>Zero Trust AI Security System</p>
+        </div>
+        <div class="topbar-right">
+            <div class="user-pill">
+                <div class="user-avatar">{{ user[0]|upper }}</div>
+                {{ user }} · Admin
+            </div>
+        </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="sec-dashboard" class="section active">
+        <div class="stats-grid">
+            <div class="stat-card s-blue"><div class="stat-icon">📊</div><div class="stat-label">Total Logins</div><div class="stat-value">{{ total_logins }}</div></div>
+            <div class="stat-card s-orange"><div class="stat-icon">⚠️</div><div class="stat-label">Failed Attempts</div><div class="stat-value">{{ total_failures }}</div></div>
+            <div class="stat-card s-red"><div class="stat-icon">🚫</div><div class="stat-label">IP Blocks</div><div class="stat-value">{{ active_ip_blocks }}</div></div>
+            <div class="stat-card s-cyan"><div class="stat-icon">🔨</div><div class="stat-label">Banned Users</div><div class="stat-value">{{ total_banned }}</div></div>
+        </div>
+
+        <div class="charts-grid">
+            <div class="card" style="margin-bottom:0">
+                <div class="card-header"><span class="card-title">Risk Distribution</span></div>
+                <div class="card-body"><div class="chart-wrap"><canvas id="riskChart"></canvas></div></div>
+            </div>
+            <div class="card" style="margin-bottom:0">
+                <div class="card-header"><span class="card-title">Login Activity — Last 7 Days</span></div>
+                <div class="card-body"><div class="chart-wrap"><canvas id="activityChart"></canvas></div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- USERS -->
+    <div id="sec-users" class="section">
+        <div class="section-title">👥 User Management</div>
+        <div class="card" style="margin-bottom:0">
+            <table>
+                <thead><tr><th>ID</th><th>Username</th><th>Role</th><th>Failed</th><th>Lock Until</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody>
+                {% for u in all_users %}
+                <tr>
+                    <td style="color:var(--muted)">{{ u[0] }}</td>
+                    <td><strong style="color:#fff">{{ u[1] }}</strong></td>
+                    <td>{% if u[2]=='admin' %}<span class="badge badge-accent">Admin</span>{% else %}<span class="badge badge-muted">User</span>{% endif %}</td>
+                    <td>{{ u[3] }}</td>
+                    <td style="color:var(--muted);font-size:12px">{{ u[4] if u[4] else '—' }}</td>
+                    <td>{% if u[5] %}<span class="badge badge-danger">Banned</span>{% else %}<span class="badge badge-success">Active</span>{% endif %}</td>
+                    <td>
+                        {% if u[2] != 'admin' %}
+                            {% if u[5] %}<a href="/admin/unban/{{ u[0] }}" class="btn-action btn-unban">✅ Unban</a>
+                            {% else %}<a href="/admin/ban/{{ u[0] }}" class="btn-action btn-ban">🔨 Ban</a>{% endif %}
+                        {% else %}<span style="color:var(--muted);font-size:12px">Protected</span>{% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ALERTS -->
+    <div id="sec-alerts" class="section">
+        <div class="section-title">🚨 High Risk Alerts</div>
+        {% if alerts %}
+        <div class="card" style="margin-bottom:0">
+            <div class="card-body">
+                {% for alert in alerts %}
+                <div class="alert-row">
+                    <div><span class="alert-user">{{ alert[0] }}</span><span style="color:var(--muted);margin:0 6px">—</span><span>{{ alert[1] }}</span><span style="color:var(--muted);margin:0 6px">from</span><span>🌍 {{ alert[3] if alert[3] else 'Unknown' }}</span></div>
+                    <div class="alert-time">{{ alert[2] }}</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% else %}
+        <div class="card"><div class="card-body" style="color:var(--muted);text-align:center;padding:40px">✅ No high risk alerts!</div></div>
+        {% endif %}
+    </div>
+
+    <!-- IP BLOCKS -->
+    <div id="sec-ipblocks" class="section">
+        <div class="section-title">🚫 Blocked IPs</div>
+        {% if blocked_ips %}
+        <div class="card" style="margin-bottom:0">
+            <table>
+                <thead><tr><th>IP Address</th><th>Failed Attempts</th><th>Blocked Until</th><th>Action</th></tr></thead>
+                <tbody>
+                {% for ip in blocked_ips %}
+                <tr>
+                    <td>{{ ip[0] }}</td>
+                    <td><span class="badge badge-warning">{{ ip[1] }}</span></td>
+                    <td><span class="badge badge-danger">{{ ip[2] }}</span></td>
+                    <td><a href="/admin/unblock/{{ ip[0] }}" class="btn-action btn-unblock">🔓 Unblock</a></td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="card"><div class="card-body" style="color:var(--muted);text-align:center;padding:40px">✅ No blocked IPs!</div></div>
+        {% endif %}
+    </div>
+
+    <!-- LOGS -->
+    <div id="sec-logs" class="section">
+        <div class="section-title">📋 Recent Login Activity</div>
+        <div class="card" style="margin-bottom:0">
+            <table>
+                <thead><tr><th>Username</th><th>Risk</th><th>Status</th><th>⌨️ Typing</th><th>Device</th><th>Location</th><th>Time</th></tr></thead>
+                <tbody>
+                {% for log in logs %}
+                <tr>
+                    <td><strong style="color:#fff">{{ log[0] }}</strong></td>
+                    <td>
+                        {% if log[1]=="Low" %}<span class="badge badge-success">Low</span>
+                        {% elif log[1]=="Medium" %}<span class="badge badge-warning">Medium</span>
+                        {% else %}<span class="badge badge-danger">High</span>{% endif %}
+                    </td>
+                    <td>{{ log[2] }}</td>
+                    <td>
+                        {% set typing = log[6] if log[6] else 'No Data' %}
+                        {% if 'Normal' in typing or 'Paste' in typing %}
+                            <span class="typing-normal">✅ {{ typing }}</span>
+                        {% elif 'No Data' in typing %}
+                            <span class="typing-nodata">— {{ typing }}</span>
+                        {% else %}
+                            <span class="typing-suspicious">⚠️ {{ typing }}</span>
+                        {% endif %}
+                    </td>
+                    <td><span class="device-tag">{{ log[5] if log[5] else 'Unknown' }}</span></td>
+                    <td>🌍 {{ log[4] if log[4] else 'Unknown' }}</td>
+                    <td style="color:var(--muted);font-size:12px">{{ log[3] }}</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+<script>
+    new Chart(document.getElementById('riskChart'), {
+        type: 'doughnut',
+        data: {
+            labels: ['Low', 'Medium', 'High'],
+            datasets: [{
+                data: [{{ low_count }}, {{ medium_count }}, {{ high_count }}],
+                backgroundColor: ['rgba(52,211,153,0.8)', 'rgba(251,146,60,0.8)', 'rgba(244,63,94,0.8)'],
+                borderColor: ['#34d399', '#fb923c', '#f43f5e'],
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom', labels: { color: '#94a3b8', padding: 16, font: { size: 12, family: 'DM Sans' } } } },
+            cutout: '70%'
+        }
+    });
+
+    const ctx = document.getElementById('activityChart').getContext('2d');
+    const gradient = ctx.createLinearGradient(0, 0, 0, 200);
+    gradient.addColorStop(0, 'rgba(124,108,255,0.3)');
+    gradient.addColorStop(1, 'rgba(124,108,255,0.0)');
+
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: {{ chart_labels | tojson }},
+            datasets: [{
+                label: 'Logins',
+                data: {{ daily_counts | tojson }},
+                borderColor: '#7c6cff',
+                backgroundColor: gradient,
+                borderWidth: 2.5,
+                pointBackgroundColor: '#a78bfa',
+                pointBorderColor: '#7c6cff',
+                pointRadius: 5,
+                pointHoverRadius: 7,
+                fill: true,
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: '#94a3b8', font: { family: 'DM Sans' } } } },
+            scales: {
+                x: { ticks: { color: '#64748b' }, grid: { color: 'rgba(255,255,255,0.04)' } },
+                y: { ticks: { color: '#64748b', stepSize: 1 }, grid: { color: 'rgba(255,255,255,0.04)' }, beginAtZero: true }
+            }
+        }
+    });
+</script>
+</body>
+</html>

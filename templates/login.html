@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login - Zero Trust Security</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<style>
+:root {
+    /* Background remains light */
+    --bg-light-lavender: #f3f0ff; 
+    
+    /* Card is now Dark Lavender */
+    --card-dark-lavender: #2e2a5e; 
+    
+    /* Elements inside the card */
+    --lavender-primary: #a78bfa; 
+    --lavender-soft: #c4b5fd;
+    --text-on-dark: #ffffff;
+    --text-muted-on-dark: #cbd5e1;
+}
+
+body.auth-body {
+    background-color: var(--bg-light-lavender);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    margin: 0;
+    font-family: 'Inter', sans-serif;
+}
+
+/* THE SPECIFIC CHANGE: Dark Lavender Card */
+.auth-card {
+    background: var(--card-dark-lavender);
+    border: 1px solid rgba(167, 139, 250, 0.3);
+    border-radius: 24px;
+    padding: 2.5rem;
+    width: 100%;
+    max-width: 400px;
+    box-shadow: 0 20px 40px rgba(46, 42, 94, 0.3); /* The shadow matches the card color */
+    text-align: center;
+}
+
+/* Adjusting text colors to be visible on the dark background */
+.auth-title {
+    color: var(--text-on-dark);
+    margin-bottom: 0.5rem;
+}
+
+.auth-subtitle, .form-label, .typing-text {
+    color: var(--text-muted-on-dark);
+}
+
+.auth-badge {
+    background: rgba(167, 139, 250, 0.2);
+    color: var(--lavender-primary);
+    border: 1px solid rgba(167, 139, 250, 0.3);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    display: inline-block;
+    margin-bottom: 1.5rem;
+}
+
+/* Input boxes stay light for usability */
+.form-control {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(167, 139, 250, 0.2);
+    color: white;
+    padding: 12px;
+    border-radius: 8px;
+    width: 100%;
+    margin-bottom: 1rem;
+}
+
+/* The button matches your branding */
+.btn-primary {
+    background: var(--lavender-primary);
+    color: #1e1b4b;
+    border: none;
+    padding: 14px;
+    width: 100%;
+    border-radius: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.3s;
+    margin-top: 10px;
+}
+
+.btn-primary:hover {
+    background: var(--lavender-soft);
+    transform: translateY(-2px);
+}
+</style>
+</head>
+<body class="auth-body">
+    <div class="auth-card">
+        <div class="auth-logo auth-logo-blue">🛡️</div>
+        <h2 class="auth-title">Zero Trust</h2>
+        <p class="auth-subtitle">AI-Powered Security System</p>
+        <div class="auth-badge">🔒 Never Trust, Always Verify</div>
+
+        <form method="POST" id="loginForm">
+            <div class="hp-field">
+                <input type="text" name="website" tabindex="-1" autocomplete="off">
+            </div>
+
+            <input type="hidden" name="typing_speed" id="typingSpeed">
+            <input type="hidden" name="typing_pattern" id="typingPattern">
+            <input type="hidden" name="is_paste" id="isPaste" value="0">
+
+            <div class="mb-3">
+                <label class="form-label">Username</label>
+                <input type="text" name="username" class="form-control" placeholder="Enter your username" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Password</label>
+                <input type="password" name="password" id="passwordInput" class="form-control" placeholder="Enter your password" required>
+                <div class="typing-indicator" id="typingIndicator">
+                    <div class="typing-dot"></div>
+                    <span class="typing-text">Start typing to analyze...</span>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-green">Login →</button>
+        </form>
+
+        <div class="auth-link">
+            Don't have an account? <a href="/register">Register here</a>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    <script>
+        initTypingDetection('passwordInput', 'typingIndicator', 'typingSpeed', 'typingPattern', 'isPaste');
+    </script>
+</body>
+</html>

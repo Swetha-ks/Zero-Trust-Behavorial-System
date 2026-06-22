@@ -1,0 +1,16 @@
+<div class="card">
+    <h2>File Secured Successfully! 🛡️</h2>
+    <p>Your file <strong>{{ filename }}</strong> has been encrypted.</p>
+    
+    <div style="background: #1e1e2e; padding: 15px; border-radius: 8px; border: 1px solid #7c6cff;">
+        <p style="color: #94a3b8; margin-bottom: 5px;">Your Unique Encryption Key:</p>
+        <code style="color: #34d399; font-size: 1.2rem; word-break: break-all;">{{ secret_key }}</code>
+    </div>
+
+    <p style="color: #f43f5e; margin-top: 15px;">
+        ⚠️ <strong>Warning:</strong> Copy this key now. It is not stored on our server. 
+        Without it, you cannot decrypt your file.
+    </p>
+    
+    <a href="/admin" class="btn">Return to Dashboard</a>
+</div>
